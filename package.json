@@ -1,1 +1,2 @@
-{"name":"jalsa-party","version":"1.0.0","private":true,"engines":{"node":"22.x"},"scripts":{"start":"node server.js","test":"node test.js && node online-test.js"}}
+{"name":"jalsa-party","version":"2.0.2","private":true,"engines":{"node":"22.x"},"scripts":{"start":"node server.js","test":"node test.js && node daily-test.js && node online-test.js"}}
+

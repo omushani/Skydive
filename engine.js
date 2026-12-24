@@ -57,7 +57,57 @@ const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)]
 function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function quiz(text,key,pool,extra={}){return {text,key,options:mix([key,...mix(new Set(pool)).filter(x=>x!==key).slice(0,3)]),...extra}}
 function scramble(s){if(new Set(s).size<2)return s;let t;do{t=mix(s).join('')}while(t===s);return t}
-function deck(g,n,names){
+const REEL=16
+games.push(['Daily Reel','Movies','30 rounds • TFI + global','🎥','#ffcf63'])
+const indiaDay=(ms=Date.now())=>new Date(ms+19800000).toISOString().slice(0,10)
+const telugu=[
+['Peddi','83075036','Ram Charan','Janhvi Kapoor','Shiva Rajkumar','An athlete fights for recognition of his village.','What gives the labourer in Peddi an edge?','Sporting talent','Legal training','A political office','An inheritance'],
+['Epic','82673568','Anand Deverakonda','Vaishnavi Chaitanya','Sivaji','Aditya meets Kadali while studying abroad.','Where does Aditya study in Epic?','London','Paris','Toronto','Sydney'],
+['Funky','82673779','Vishwak Sen','Kayadu Lohar','Naresh','A director tries romance as a way to fund a debut.','Whose daughter does the filmmaker pursue in Funky?','A producer’s','A singer’s','A doctor’s','A lawyer’s'],
+['Ustaad Bhagat Singh','82180524','Pawan Kalyan','Sreeleela','Raashi Khanna','A cop raised by a teacher takes on a politician.','Who brought up the hero in Ustaad Bhagat Singh?','A teacher','A pilot','A dancer','A judge'],
+['Kingdom','81678097','Vijay Deverakonda','Satyadev','Bhagyashri Borse','An officer haunted by family loss infiltrates a crime ring.','Which relative disappeared in the backstory of Kingdom?','Brother','Sister','Father','Mother'],
+['The Girlfriend','82050268','Rashmika Mandanna','Dheekshith Shetty','Anu Emmanuel','A college student gets trapped in a controlling relationship.','What does the student in The Girlfriend study?','Literature','Law','Physics','Architecture'],
+['HIT: The Third Case','81999621','Nani','Srinidhi Shetty','Rao Ramesh','An undercover investigation in the third film of a crime series.','Which HIT instalment pairs Nani and Srinidhi Shetty?','Third','First','Second','Fourth']
+]
+const doom=[
+['Who directed Avengers: Doomsday?','Anthony and Joe Russo','The Daniels','The Coen brothers','Phil Lord and Chris Miller'],
+['How many universes meet in Disney’s Doomsday synopsis?','Three','Two','Four','Five'],
+['What U.S. release date does Disney list for Avengers: Doomsday?','18 December 2026','16 December 2026','25 December 2026','1 May 2026'],
+['Which duo wrote Doomsday according to Disney?','Stephen McFeely and Michael Waldron','James Gunn and Nicole Perlman','Joss Whedon and Zak Penn','Ryan Coogler and Joe Robert Cole'],
+['Who shares producing credits with Louis D’Esposito and Jonathan Schwartz on Doomsday?','Kevin Feige','Peter Safran','Jerry Bruckheimer','David Heyman'],
+['Which pair appears in Disney’s Doomsday cast list?','Ian McKellen and Patrick Stewart','Ryan Gosling and Emma Stone','Mark Hamill and Harrison Ford','Daniel Radcliffe and Emma Watson'],
+['What is the U.S. rating listed by Disney for Doomsday?','PG-13','PG','R','G'],
+['Which role did Marvel announce for Robert Downey Jr. in Doomsday?','Victor von Doom','Hank Pym','Reed Richards','Stephen Strange']]
+const ocean=[
+['Who directed Moana (2026)?','Thomas Kail','Jon Favreau','Guy Ritchie','Kenneth Branagh'],
+['Who plays the title role in the live-action Moana?','Catherine Lagaʻaia','Auliʻi Cravalho','Rena Owen','Frankie Adams'],
+['Which island is home to Moana in the 2026 film?','Motunui','Oahu','Kauai','Te Fiti'],
+['Which demigod joins Moana on her voyage?','Maui','Hercules','Achilles','Perseus'],
+['When does Disney list the U.S. theatrical debut of the 2026 Moana?','10 July','10 August','10 June','10 September'],
+['Which live-action Moana cast member is also a producer?','Dwayne Johnson','John Tui','Rena Owen','Frankie Adams']]
+function reel(n,feed={},day=indiaDay()){
+ let seed=+day.replaceAll('-','')
+ function shuffle(xs){
+  let a=xs.slice()
+  for(let i=a.length-1;i>0;i--){seed=(Math.imul(1664525,seed)+1013904223)>>>0;let j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  return a
+ }
+ function card([text,key,...wrong],source,url){return {text,key,options:shuffle([key,...wrong]),source,url}}
+ const marvel=shuffle(doom).map(x=>x===doom[7]?card(x,'D23','https://d23.com/marvel-studios-announces-avengers-doomsday-cast/'):card(x,'Disney','https://movies.disney.com/avengers-doomsday'))
+ const disney=shuffle(ocean).map(x=>card(x,'Disney','https://movies.disney.com/moana-2026'))
+ const packs=shuffle(telugu).map(f=>{
+  const [t,id,a,b,c,p,...detail]=f,others=shuffle(telugu.filter(x=>x!==f)).slice(0,3),alt=i=>others.map(x=>x[i])
+  return shuffle([['Which film fits this clue? '+p,t,...alt(0)],['Which film pairs '+a+' and '+b+'?',t,...alt(0)],['Who stars with '+a+' in '+t+'?',b,...alt(3)],['Who joins '+b+' and '+c+' in '+t+'?',a,...alt(2)],['Who completes the Netflix trio alongside '+a+' and '+b+' in '+t+'?',c,...alt(4)],detail]).map(x=>card(x,'Netflix India','https://www.netflix.com/in/title/'+id))
+ })
+ const local=Array.from({length:42},(_,i)=>packs[i%7][Math.floor(i/7)])
+ const current=(feed.films||[]).slice(0,8).map(f=>{
+  const alt=shuffle([...new Set([...feed.films.map(x=>x.director),'Sukumar','Nag Ashwin','Thomas Kail','S. S. Rajamouli','Hanu Raghavapudi'])].filter(x=>x!==f.director)).slice(0,3)
+  return {...card(['Who does Wikidata credit as director of '+f.title+' ('+f.date.slice(0,4)+')?',f.director,...alt],'Wikidata','https://www.wikidata.org/wiki/'+f.id),language:f.telugu?'Telugu':'English'}
+ })
+ return Array.from({length:n},(_,i)=>[0,9,18,27].includes(i)?marvel.shift():[5,15,25].includes(i)?disney.shift():current.length&&[1,4,8,12,16,20,24,28].includes(i)?current.shift():local.shift())
+}
+function deck(g,n,names,feed){
+if(g===REEL)return reel(n,feed)
 let pool=[movies,movies,likely,words,movies,movies,movies,movies,rather,words,[...new Set(words)],groups,words,words,pitch,words][g]
 if(g===6)pool=pool.filter(m=>m[0]!=='RRR');return mix(pool).slice(0,n).map((item,i)=>{
 let [title,emoji,actor,director,year]=item, titles=movies.map(x=>x[0])
@@ -85,7 +135,7 @@ case 15:k=rand(7)+3;return quiz('How many stars?',String(k),[2,3,4,5,6,7,8,9,10]
 })}
 function room(names=[]){return {names,scores:names.map(()=>0),stage:'lobby',v:1,round:0,g:0,n:5,answers:[]}}
 function check(ok,msg='That round has changed.'){if(!ok)throw Error(msg)}
-function act(r,id,d){
+function act(r,id,d,feed={}){
 let host=id===0,play=r.stage==='play'
 if(d.action==='answer'){
 check(play&&r.token===d.token&&r.answers[id]==null&&Number.isInteger(d.value)&&r.q.options[d.value]!=null)
@@ -98,8 +148,8 @@ else if(d.action==='remove'){check(r.stage==='lobby'&&d.index>0&&r.names[d.index
 else if(d.action==='reveal'){check(play);reveal(r)}
 else if(d.action==='start'||d.action==='next'){
 if(d.action==='start'){
-check(['lobby','final'].includes(r.stage)&&r.names.length>=2&&Number.isInteger(d.g)&&games[d.g]&&[3,5,10].includes(d.n))
-r.g=d.g;r.n=d.n;r.deck=deck(d.g,d.n,r.names);r.scores=r.names.map(()=>0);r.round=0
+check(['lobby','final'].includes(r.stage)&&r.names.length>=2&&Number.isInteger(d.g)&&games[d.g]&&(d.g===REEL?[3,5,10,30]:[3,5,10]).includes(d.n))
+r.g=d.g;r.n=d.n;r.deck=deck(d.g,d.n,r.names,feed);r.edition=d.g===REEL?{day:indiaDay(),status:feed.status||'offline',telugu:r.deck.filter(q=>q.language==='Telugu').length,count:r.deck.filter(q=>q.source==='Wikidata').length}:null;r.scores=r.names.map(()=>0);r.round=0
 }else check(r.stage==='result')
 r.q=r.deck[r.round++];r.answers=[];r.stage='play';r.token=r.v+1
 }else throw Error('Unknown action')
@@ -117,8 +167,9 @@ r.scores=r.scores.map((s,i)=>s+r.gains[i]);r.stage=r.round===r.n?'final':'result
 }
 function view(r,id){
 let {keys,deck,...s}=r
-if(s.stage==='play'){let {key,...q}=r.q;s.q=q;s.answers=r.names.map((_,i)=>r.answers[i]!=null)}
+if(s.stage==='play'){let {key,url,source,...q}=r.q;s.q=q;s.answers=r.names.map((_,i)=>r.answers[i]!=null)}
 return {...s,id}
 }
-if(typeof module!=='undefined')module.exports={room,act,view,games}
+if(typeof module!=='undefined')module.exports={room,act,view,games,REEL,reel,indiaDay}
+
 

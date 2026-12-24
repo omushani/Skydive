@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),server=require(
 const html=require('fs').readFileSync(__dirname+'/Jalsa.html','utf8')
 const src=html.split('<script>')[1].split('</script>')[0]
 assert(src.includes(require('fs').readFileSync(__dirname+'/engine.js','utf8')))
-for(let g=0;g<16;g++){
+for(let g=0;g<17;g++){
 for(let repeat=0;repeat<10;repeat++){
 let r=room(['A','B','C'])
 let go=(action,x={})=>act(r,0,{action,v:r.v,...x})
@@ -20,7 +20,7 @@ if(j<10)go('next')
 }
 assert.equal(r.stage,'final')
 }}
-console.log('160 matches, 1600 rounds passed')
+console.log('170 matches, 1700 rounds passed')
 function api(obj){return new Promise(resolve=>server.emit('request',{method:'POST',url:'/game',headers:{'content-type':'application/json'},setEncoding(){},async *[Symbol.asyncIterator](){yield JSON.stringify(obj)}},{setHeader(){},end(x){resolve(JSON.parse(x))}}))}
 async function test(){
 let h=await api({action:'create',name:'Om'});assert(h.key,h.error)
@@ -46,11 +46,12 @@ console.log('Room API passed')
 let els={},dom={querySelector:s=>els[s]??={innerHTML:'',close(){},insertAdjacentHTML(){},children:[]},createElement:()=>({style:{},remove(){}}),body:{append(){}}}
 let ctx=vm.createContext({document:dom,URLSearchParams,location:{search:'',protocol:'file:'},setInterval(){},scrollTo(){},setTimeout(){}})
 vm.runInContext(src,ctx)
-assert.equal(els['.grid'].innerHTML.split('class=card').length,17)
+assert.equal(els['.grid'].innerHTML.split('class=card').length,18)
 vm.runInContext("setup(false);r=room(['A','B']);lengthChoice=3;start();for(let j=0;j<3;j++){question();send('answer',{value:0});question();send('answer',{value:1});if(j<2)send('next')}",ctx)
 assert(els.main.innerHTML.includes('Play again'))
 vm.runInContext("send('lobby')",ctx);assert(els.main.innerHTML.includes('Next game'))
 console.log('Offline screen flow passed')
 }
 test()
+
 

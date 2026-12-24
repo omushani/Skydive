@@ -6,3 +6,4 @@ services:
     buildCommand: node test.js
     startCommand: node server.js
     healthCheckPath: /
+

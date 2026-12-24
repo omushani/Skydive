@@ -5,6 +5,46 @@
 @media(max-width:910px){.grid{grid-template-columns:repeat(3,1fr)}.hero svg{right:-3%}}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr);gap:14px}.hero{padding:25px 5%}.hero svg{height:166px;width:45%;right:-3%;top:9%}h1{font-size:clamp(34px,8vw,52px);margin-bottom:30px}.hero .row{gap:9px}.hero button{font-size:14px;flex:1;padding:14px 2px}.eyebrow{font-size:10px;letter-spacing:1px}.art{height:108px}.art i{font-size:53px}.art span{font-size:9px;top:5px;left:5px;padding:2px 5px}.caption{padding:11px}.caption b{display:none}h3{font-size:17px}.caption small{font-size:12px}.section{margin:32px 0 17px}header{height:72px}nav button{padding:7px 12px}h2{font-size:26px}.choice button{padding:10px}.logo{font-size:29px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
+.premiere{margin:26px 0 -10px;padding:17px 5%;background:#fff1bf;border:2px solid var(--ink);border-radius:20px;box-shadow:0 4px var(--ink);animation:enter .45s}.premiere .eyebrow,.bulletin a,.bulletin summary{color:#5022be}.premiere h3{margin:4px 0}.bulletin{font-size:14px;margin-top:14px}.bulletin a{display:inline-block;padding:6px 3px;font-weight:700}.bulletin summary{cursor:pointer;font-weight:700;margin-top:10px}dialog{max-height:90dvh;overflow-y:auto}@media(max-width:720px){.premiere button{width:100%}.section nav{gap:5px}nav button{font-size:12px;padding:8px 10px}.choice{grid-template-columns:repeat(2,minmax(0,1fr))}}/* Keep narrow phones and long credits inside the original card layout. */
+.premiere>div,.tile>*{min-width:0;overflow-wrap:anywhere}
+.choice button{white-space:normal;line-height:1.3}
+.bulletin a{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:420px){
+ header{height:auto;min-height:72px;gap:4px}
+ header .row{gap:4px}
+ header button:not(.logo){font-size:12px;padding:9px 8px}
+ .section nav{gap:6px}
+ .section nav button{font-size:12px;padding:9px 8px}
+ .hero svg{height:125px;top:9%;right:-2%;width:44%}
+ .hero .row{position:relative}
+ .hero .row button{min-height:46px}
+ .choice button{font-size:15px}
+ .panel{padding:16px}
+ .bulletin{padding:12px}
+ .premiere{gap:12px}
+ .premiere small{display:block;line-height:1.45}
+ .edition,.tile{overflow-wrap:anywhere}
+}
+@media(max-width:355px){
+ .choice{grid-template-columns:1fr}
+ .choice button{min-height:48px}
+ .hero svg{width:38%;top:10%}
+ .section nav{gap:4px}
+ .section nav button{padding:8px 6px}
+}
+@media(max-width:470px){
+ .choice.wideWords{grid-template-columns:minmax(0,1fr)}
+ .choice.wideWords button{min-height:48px}
+ .tile,.panel p,.panel strong{overflow-wrap:anywhere}
+ header{height:auto;min-height:72px;flex-wrap:nowrap}
+ header .row{flex-wrap:nowrap;white-space:nowrap}
+}
+@media(max-width:355px){
+ header .logo{font-size:25px}
+ header .row button{padding:9px 6px;font-size:11px}
+ .hero h1{font-size:30px}
+ .hero svg{top:7%;right:0}
+}
 </style>
 <header><button class=logo onclick="home()">Jalsa<b>!</b></button><div class=row><button class=plain onclick="help()">How to play</button><button id=join onclick="joinForm()">Join room</button></div></header>
 <main></main><footer>Jalsa! &nbsp; ✦ &nbsp; Made for movie nights & long rides</footer><dialog></dialog><div id=toast role=status></div>
@@ -88,7 +128,57 @@ const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)]
 function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function quiz(text,key,pool,extra={}){return {text,key,options:mix([key,...mix(new Set(pool)).filter(x=>x!==key).slice(0,3)]),...extra}}
 function scramble(s){if(new Set(s).size<2)return s;let t;do{t=mix(s).join('')}while(t===s);return t}
-function deck(g,n,names){
+const REEL=16
+games.push(['Daily Reel','Movies','30 rounds • TFI + global','🎥','#ffcf63'])
+const indiaDay=(ms=Date.now())=>new Date(ms+19800000).toISOString().slice(0,10)
+const telugu=[
+['Peddi','83075036','Ram Charan','Janhvi Kapoor','Shiva Rajkumar','An athlete fights for recognition of his village.','What gives the labourer in Peddi an edge?','Sporting talent','Legal training','A political office','An inheritance'],
+['Epic','82673568','Anand Deverakonda','Vaishnavi Chaitanya','Sivaji','Aditya meets Kadali while studying abroad.','Where does Aditya study in Epic?','London','Paris','Toronto','Sydney'],
+['Funky','82673779','Vishwak Sen','Kayadu Lohar','Naresh','A director tries romance as a way to fund a debut.','Whose daughter does the filmmaker pursue in Funky?','A producer’s','A singer’s','A doctor’s','A lawyer’s'],
+['Ustaad Bhagat Singh','82180524','Pawan Kalyan','Sreeleela','Raashi Khanna','A cop raised by a teacher takes on a politician.','Who brought up the hero in Ustaad Bhagat Singh?','A teacher','A pilot','A dancer','A judge'],
+['Kingdom','81678097','Vijay Deverakonda','Satyadev','Bhagyashri Borse','An officer haunted by family loss infiltrates a crime ring.','Which relative disappeared in the backstory of Kingdom?','Brother','Sister','Father','Mother'],
+['The Girlfriend','82050268','Rashmika Mandanna','Dheekshith Shetty','Anu Emmanuel','A college student gets trapped in a controlling relationship.','What does the student in The Girlfriend study?','Literature','Law','Physics','Architecture'],
+['HIT: The Third Case','81999621','Nani','Srinidhi Shetty','Rao Ramesh','An undercover investigation in the third film of a crime series.','Which HIT instalment pairs Nani and Srinidhi Shetty?','Third','First','Second','Fourth']
+]
+const doom=[
+['Who directed Avengers: Doomsday?','Anthony and Joe Russo','The Daniels','The Coen brothers','Phil Lord and Chris Miller'],
+['How many universes meet in Disney’s Doomsday synopsis?','Three','Two','Four','Five'],
+['What U.S. release date does Disney list for Avengers: Doomsday?','18 December 2026','16 December 2026','25 December 2026','1 May 2026'],
+['Which duo wrote Doomsday according to Disney?','Stephen McFeely and Michael Waldron','James Gunn and Nicole Perlman','Joss Whedon and Zak Penn','Ryan Coogler and Joe Robert Cole'],
+['Who shares producing credits with Louis D’Esposito and Jonathan Schwartz on Doomsday?','Kevin Feige','Peter Safran','Jerry Bruckheimer','David Heyman'],
+['Which pair appears in Disney’s Doomsday cast list?','Ian McKellen and Patrick Stewart','Ryan Gosling and Emma Stone','Mark Hamill and Harrison Ford','Daniel Radcliffe and Emma Watson'],
+['What is the U.S. rating listed by Disney for Doomsday?','PG-13','PG','R','G'],
+['Which role did Marvel announce for Robert Downey Jr. in Doomsday?','Victor von Doom','Hank Pym','Reed Richards','Stephen Strange']]
+const ocean=[
+['Who directed Moana (2026)?','Thomas Kail','Jon Favreau','Guy Ritchie','Kenneth Branagh'],
+['Who plays the title role in the live-action Moana?','Catherine Lagaʻaia','Auliʻi Cravalho','Rena Owen','Frankie Adams'],
+['Which island is home to Moana in the 2026 film?','Motunui','Oahu','Kauai','Te Fiti'],
+['Which demigod joins Moana on her voyage?','Maui','Hercules','Achilles','Perseus'],
+['When does Disney list the U.S. theatrical debut of the 2026 Moana?','10 July','10 August','10 June','10 September'],
+['Which live-action Moana cast member is also a producer?','Dwayne Johnson','John Tui','Rena Owen','Frankie Adams']]
+function reel(n,feed={},day=indiaDay()){
+ let seed=+day.replaceAll('-','')
+ function shuffle(xs){
+  let a=xs.slice()
+  for(let i=a.length-1;i>0;i--){seed=(Math.imul(1664525,seed)+1013904223)>>>0;let j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  return a
+ }
+ function card([text,key,...wrong],source,url){return {text,key,options:shuffle([key,...wrong]),source,url}}
+ const marvel=shuffle(doom).map(x=>x===doom[7]?card(x,'D23','https://d23.com/marvel-studios-announces-avengers-doomsday-cast/'):card(x,'Disney','https://movies.disney.com/avengers-doomsday'))
+ const disney=shuffle(ocean).map(x=>card(x,'Disney','https://movies.disney.com/moana-2026'))
+ const packs=shuffle(telugu).map(f=>{
+  const [t,id,a,b,c,p,...detail]=f,others=shuffle(telugu.filter(x=>x!==f)).slice(0,3),alt=i=>others.map(x=>x[i])
+  return shuffle([['Which film fits this clue? '+p,t,...alt(0)],['Which film pairs '+a+' and '+b+'?',t,...alt(0)],['Who stars with '+a+' in '+t+'?',b,...alt(3)],['Who joins '+b+' and '+c+' in '+t+'?',a,...alt(2)],['Who completes the Netflix trio alongside '+a+' and '+b+' in '+t+'?',c,...alt(4)],detail]).map(x=>card(x,'Netflix India','https://www.netflix.com/in/title/'+id))
+ })
+ const local=Array.from({length:42},(_,i)=>packs[i%7][Math.floor(i/7)])
+ const current=(feed.films||[]).slice(0,8).map(f=>{
+  const alt=shuffle([...new Set([...feed.films.map(x=>x.director),'Sukumar','Nag Ashwin','Thomas Kail','S. S. Rajamouli','Hanu Raghavapudi'])].filter(x=>x!==f.director)).slice(0,3)
+  return {...card(['Who does Wikidata credit as director of '+f.title+' ('+f.date.slice(0,4)+')?',f.director,...alt],'Wikidata','https://www.wikidata.org/wiki/'+f.id),language:f.telugu?'Telugu':'English'}
+ })
+ return Array.from({length:n},(_,i)=>[0,9,18,27].includes(i)?marvel.shift():[5,15,25].includes(i)?disney.shift():current.length&&[1,4,8,12,16,20,24,28].includes(i)?current.shift():local.shift())
+}
+function deck(g,n,names,feed){
+if(g===REEL)return reel(n,feed)
 let pool=[movies,movies,likely,words,movies,movies,movies,movies,rather,words,[...new Set(words)],groups,words,words,pitch,words][g]
 if(g===6)pool=pool.filter(m=>m[0]!=='RRR');return mix(pool).slice(0,n).map((item,i)=>{
 let [title,emoji,actor,director,year]=item, titles=movies.map(x=>x[0])
@@ -116,7 +206,7 @@ case 15:k=rand(7)+3;return quiz('How many stars?',String(k),[2,3,4,5,6,7,8,9,10]
 })}
 function room(names=[]){return {names,scores:names.map(()=>0),stage:'lobby',v:1,round:0,g:0,n:5,answers:[]}}
 function check(ok,msg='That round has changed.'){if(!ok)throw Error(msg)}
-function act(r,id,d){
+function act(r,id,d,feed={}){
 let host=id===0,play=r.stage==='play'
 if(d.action==='answer'){
 check(play&&r.token===d.token&&r.answers[id]==null&&Number.isInteger(d.value)&&r.q.options[d.value]!=null)
@@ -129,8 +219,8 @@ else if(d.action==='remove'){check(r.stage==='lobby'&&d.index>0&&r.names[d.index
 else if(d.action==='reveal'){check(play);reveal(r)}
 else if(d.action==='start'||d.action==='next'){
 if(d.action==='start'){
-check(['lobby','final'].includes(r.stage)&&r.names.length>=2&&Number.isInteger(d.g)&&games[d.g]&&[3,5,10].includes(d.n))
-r.g=d.g;r.n=d.n;r.deck=deck(d.g,d.n,r.names);r.scores=r.names.map(()=>0);r.round=0
+check(['lobby','final'].includes(r.stage)&&r.names.length>=2&&Number.isInteger(d.g)&&games[d.g]&&(d.g===REEL?[3,5,10,30]:[3,5,10]).includes(d.n))
+r.g=d.g;r.n=d.n;r.deck=deck(d.g,d.n,r.names,feed);r.edition=d.g===REEL?{day:indiaDay(),status:feed.status||'offline',telugu:r.deck.filter(q=>q.language==='Telugu').length,count:r.deck.filter(q=>q.source==='Wikidata').length}:null;r.scores=r.names.map(()=>0);r.round=0
 }else check(r.stage==='result')
 r.q=r.deck[r.round++];r.answers=[];r.stage='play';r.token=r.v+1
 }else throw Error('Unknown action')
@@ -148,10 +238,10 @@ r.scores=r.scores.map((s,i)=>s+r.gains[i]);r.stage=r.round===r.n?'final':'result
 }
 function view(r,id){
 let {keys,deck,...s}=r
-if(s.stage==='play'){let {key,...q}=r.q;s.q=q;s.answers=r.names.map((_,i)=>r.answers[i]!=null)}
+if(s.stage==='play'){let {key,url,source,...q}=r.q;s.q=q;s.answers=r.names.map((_,i)=>r.answers[i]!=null)}
 return {...s,id}
 }
-if(typeof module!=='undefined')module.exports={room,act,view,games}
+if(typeof module!=='undefined')module.exports={room,act,view,games,REEL,reel,indiaDay}
 
 
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -160,33 +250,67 @@ const avatars=['🦊','🐼','🐵','🐸','🐯','🐥','🐙','🐨','🐶','�
 function toast(t){$('#toast').textContent=t;clearTimeout(timeout);timeout=setTimeout(()=>$('#toast').textContent='',3500)}
 function modal(s){dlg.innerHTML=s+'<button class="plain wide" onclick="dlg.close()">Close</button>';dlg.showModal()}
 function help(){modal('<h2>Get the gang in</h2><p><b>Online</b> · Create a room and share its link. Everyone joins on their own device. The host picks a game and advances each round.</p><p><b>Pass & play</b> · Enter 2–12 names. Pass one device around and keep your pick private. Works offline once loaded.</p><p>Correct answers earn 100 points. In polls, match a top vote for 100. In Hand Battle, earn 50 per opponent beaten. Ties share the win.</p>')}
-function screen(s){main.innerHTML='<section class=panel>'+s+'</section>';$('#join').hidden=!!r;scrollTo(0,0)}
+function gameScreen(s){main.innerHTML='<section class=panel>'+s+'</section>';$('#join').hidden=!!r;scrollTo(0,0)}
+let newsData,checking=false
+function choose(i){if(i===REEL){lengthChoice=30;if(!r)checkNews()}else if(lengthChoice===30)lengthChoice=5;chosen=i}
+function roundChoices(){return (chosen===REEL?[3,5,10,30]:[3,5,10]).map(n=>'<option '+(lengthChoice===n?'selected':'')+'>'+n+'</option>').join('')}
+function stamp(t){return new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST'}
+function report(){
+ const b=newsData
+ if(location.protocol==='file:')return 'Offline · Built-in set'
+ if(!b)return 'Checking film listings…'
+ if(b.status==='cached')return 'Refresh failed · Cached since '+stamp(b.success)
+ const count=b.films.filter(f=>f.telugu).length
+ return (b.films.length?(count?count+' Telugu · '+b.films.length+' feed picks':'No Telugu matches · Global feed only'):b.status==='empty'?'No matches · Built-in set':'Feed unavailable · Built-in set')+(b.checked?' · Checked '+stamp(b.checked):'')
+}
+function details(){
+ return '<section class="tile bulletin"><b>'+esc(report())+'</b><div>'+(newsData?.films||[]).map(f=>'<a target="_blank" rel="noopener noreferrer" href="https://www.wikidata.org/wiki/'+f.id+'">'+esc(f.title)+(f.telugu?' · Telugu':'')+' · '+esc(f.date)+' ↗</a>').join(' ')+'</div><p>Online rooms can include new director questions. Pass & play uses the built-in set. Both rotate at midnight IST.</p><details><summary>How updates work</summary><p>We check on demand every 6 hours and on a new day in India. Telugu listings cover 365 days and English listings cover 60 days. Wikidata is community edited. Dates can change and do not confirm local screenings. Failures retry after 15 minutes of activity. A running match stays fixed.</p><p>Spotlight reviewed 24 Dec 2026 using Disney, D23 and Netflix India. New editorial stories need a content update.</p></details></section>'
+}
+function strip(){return '<section class="spread premiere"><div><span class=eyebrow>🎥 Daily Reel · 30 rounds</span><h3>Avengers: Doomsday + TFI</h3><small id=report>'+esc(report())+'</small></div><button class=primary onclick="selectGame(REEL)">Play the quiz ↗</button></section>'}
+async function checkNews(){
+ if(checking||r||location.protocol==='file:')return
+ checking=true
+ try{
+  let res=await fetch('/daily',{signal:AbortSignal.timeout(30000)})
+  if(!res.ok)throw Error()
+  let b=await res.json();b.films=b.films.filter(f=>/^Q\d+$/.test(f.id));newsData=b
+ }catch{newsData={films:[],status:'unavailable'}}finally{checking=false}
+ if($('#report'))$('#report').textContent=report()
+ if(dlg.open&&dlg.querySelector('.bulletin'))dlg.querySelector('.bulletin').outerHTML=details()
+}
+function badge(){
+ const e=r.edition
+ if(!e)return ''
+ const note=e.count?e.count+(e.status==='cached'?' cached':' from feed')+' · '+e.telugu+' Telugu':({pending:'Slow feed · Built-in set',offline:'Offline · Built-in set',empty:'No matches · Built-in set',unavailable:'Feed unavailable · Built-in set'})[e.status]||'Built-in set'
+ return '<div class="tile spread"><b>✦ '+esc(e.day)+' IST</b><small>'+esc(note)+'</small></div>'
+}
+function citeFilm(q){return q.source?'<div class="tile bulletin"><p>'+esc(q.text)+'</p><a target="_blank" rel="noopener noreferrer" href="'+esc(q.url)+'">Check on '+esc(q.source)+' ↗</a></div>':''}
 function list(c){
 category=c
-$('nav').innerHTML=['All','TFI','Party','Brain'].map(x=>`<button class="${c===x?'active':''}" onclick="list('${x}')">${x}</button>`).join('')
+$('nav').innerHTML=['All','TFI','Movies','Party','Brain'].map(x=>`<button class="${c===x?'active':''}" onclick="list('${x}')">${x}</button>`).join('')
 $('.grid').innerHTML=games.map(([name,cat,desc,icon,col],i)=>c==='All'||c===cat?`<button class=card style="animation-delay:${i*22}ms" onclick="selectGame(${i})"><div class=art style="--c:${col}"><i>${icon}</i><span>${cat}</span></div><div class=caption><b>↗</b><h3>${name}</h3><small>${desc}</small></div></button>`:'').join('')
 }
 function home(){
 if(r){modal(`<h2>${online&&!me?'Close room for everyone?':'Leave this game?'}</h2><button class="primary wide" onclick="leave()">Yes, leave</button>`);return}
-$('#join').hidden=false;main.innerHTML=$('#banner').innerHTML+'<div class="section spread"><h2>Game shelf <span class=muted>16</span></h2><nav></nav></div><div class=grid></div>';list(category);scrollTo(0,0)
+$('#join').hidden=false;main.innerHTML=$('#banner').innerHTML+strip()+'<div class="section spread"><h2>Game shelf <span class=muted>17</span></h2><nav></nav></div><div class=grid></div>';list(category);scrollTo(0,0)
 }
 function leave(){dlg.close();if(online)post({action:'leave',key:r.key,code:r.code}).catch(()=>{});reset()}
 function remember(x){try{if(x)sessionStorage.jalsa=JSON.stringify({code:x.code,key:x.key});else sessionStorage.removeItem('jalsa')}catch{}}
 function reset(){epoch++;busy=false;remember(null);r=null;me=0;online=false;linkCode='';if(location.protocol!=='file:')history.replaceState(null,'','/');home()}
-function selectGame(i){chosen=i;modal(`<h2>${games[i][3]} ${games[i][0]}</h2><p>${games[i][2]} · 2–12 players</p><p>${rule(i)}</p><button class="primary wide" onclick="setup(true)">Play online</button><button class=wide onclick="setup(false)">Pass & play</button>`)}
+function selectGame(i){choose(i);modal(`<h2>${games[i][3]} ${games[i][0]}</h2><p>${games[i][2]} · 2–12 players</p><p>${rule(i)}</p>${i===REEL?details():''}<button class="primary wide" onclick="setup(true)">Play online</button><button class=wide onclick="setup(false)">Pass & play</button>`)}
 function rule(g){return [2,7,8,14].includes(g)?'Predict the most popular pick. All joint favourites earn 100 points.':g===12?'Rock beats scissors, scissors beat paper, paper beats rock. Earn 50 per win.':'Each correct pick earns 100 points. No time limit.'}
 function back(){return '<button class=plain onclick="home()">← Game shelf</button>'}
-function fields(){return `<label>Game<select onchange="chosen=+this.value">${games.map(([n,,,e],i)=>`<option value=${i} ${i===chosen?'selected':''}>${e} &nbsp; ${n}</option>`).join('')}</select></label><label>Rounds<select onchange="lengthChoice=+this.value">${[3,5,10].map(n=>`<option ${lengthChoice===n?'selected':''}>${n}</option>`).join('')}</select></label>`}
+function fields(){return `<label>Game<select onchange="choose(+this.value);document.querySelector('#rounds').innerHTML=roundChoices()">${games.map(([n,,,e],i)=>`<option value=${i} ${i===chosen?'selected':''}>${e} &nbsp; ${n}</option>`).join('')}</select></label><label>Rounds<select id=rounds onchange="lengthChoice=+this.value">${roundChoices()}</select></label>`}
 function setup(on){
 dlg.close();online=on
 if(on&&location.protocol==='file:'){modal('<h2>Online rooms</h2><p>Open Jalsa through its server for online play. From the extracted project folder run <b>node server.js</b> and open http://localhost:3000. For distant friends use the hosted link after deployment.</p><button class="wide primary" onclick="setup(false)">Play offline</button>');return}
-screen(back()+(on?`<h2>Start a room</h2><p>Invite up to 11 friends with a link or room code.</p><form onsubmit="event.preventDefault();connect('create')">${nameInput()}<button class=primary>Create room →</button></form><button class="wide plain" onclick="joinForm()">Already have a code?</button>`:`<h2>Pass & play</h2><p>One device, 2–12 players. No signal needed.</p><form onsubmit="event.preventDefault();localStart()"><div id=names></div><button class=plain type=button onclick="addName()">＋ Add player</button>${fields()}<button class=primary>Start game →</button></form>`))
+gameScreen(back()+(on?`<h2>Start a room</h2><p>Invite up to 11 friends with a link or room code.</p><form onsubmit="event.preventDefault();connect('create')">${nameInput()}<button class=primary>Create room →</button></form><button class="wide plain" onclick="joinForm()">Already have a code?</button>`:`<h2>Pass & play</h2><p>One device, 2–12 players. No signal needed.</p><form onsubmit="event.preventDefault();localStart()"><div id=names></div><button class=plain type=button onclick="addName()">＋ Add player</button>${fields()}<button class=primary>Start game →</button></form>`))
 if(!on){addName();addName()}
 }
 function addName(){let n=$('#names').children.length;if(n>=12)return;$('#names').insertAdjacentHTML('beforeend',`<div class=row style="flex-wrap:nowrap"><input required maxlength=18 placeholder="Player ${n+1}" aria-label="Player ${n+1}">${n>=2?'<button type=button class=plain onclick="this.parentNode.remove()">✕</button>':''}</div>`)}
 function localStart(){let names=Array.from(document.querySelectorAll('#names input'),x=>x.value.trim());if(names.includes('')||new Set(names.map(x=>x.toLowerCase())).size!==names.length)return toast('Choose different names for everyone.');r=room(names);start()}
 function nameInput(){return '<label>Your name<input id=nickname required maxlength=18 placeholder="Enter a nickname"></label>'}
-function joinForm(){if(location.protocol==='file:')return setup(true);online=true;screen(back()+`<h2>Join the gang</h2><form onsubmit="event.preventDefault();connect('join')">${nameInput()}<label>Room code<input id=code required maxlength=6 minlength=6 style="text-transform:uppercase" value="${esc(linkCode.slice(0,6))}" placeholder="6 characters"></label><button class=primary>Join room →</button></form>`)}
+function joinForm(){if(location.protocol==='file:')return setup(true);online=true;gameScreen(back()+`<h2>Join the gang</h2><form onsubmit="event.preventDefault();connect('join')">${nameInput()}<label>Room code<input id=code required maxlength=6 minlength=6 style="text-transform:uppercase" value="${esc(linkCode.slice(0,6))}" placeholder="6 characters"></label><button class=primary>Join room →</button></form>`)}
 async function post(d){let response=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),signal:AbortSignal.timeout(12000)});return response.json()}
 function connect(action){request({action,name:$('#nickname').value,code:$('#code')?.value.trim().toUpperCase()})}
 let polling=false
@@ -204,7 +328,7 @@ r=s;me=s.id;if(s.stage!=='lobby'){chosen=s.g;lengthChoice=s.n}remember(s);draw()
 }catch{toast('Connection interrupted. '+(r?'Reconnecting…':'Try again.'))}
 finally{if(poll)polling=false;else busy=false}
 }
-setInterval(()=>{if(online&&r)request({action:'poll'})},1350)
+let tick=0;setInterval(()=>{if(online&&r&&(r.g===REEL||++tick%3===0))request({action:'poll',watch:r.g===REEL&&r.stage!=='lobby'})},450)
 function send(action,extra={}){
 let d={action,v:r.v,token:r.token,...extra}
 if(online)return request(d)
@@ -217,33 +341,35 @@ if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('Invite
 else prompt('Copy invite link',url)
 }
 function person(i){return avatars[i]+' '+esc(r.names[i])}
-function lobby(){if(!online)return screen(back()+'<h2>Next game</h2>'+fields()+'<button class=primary onclick=start()>Start game</button>');
-screen(`<div class=spread><h2>Party room</h2><button class=plain onclick="home()">Leave</button></div><div class="tile spread"><strong class=code>${r.code}</strong><button class=primary onclick="invite()">Copy invite link</button></div><p>Players · ${r.names.length}/12</p><div>${r.names.map((x,i)=>`<div class="spread tile"><strong>${person(i)} ${i===me?'· You':''}</strong>${!i?'Host':!me?`<button class=plain onclick="send('remove',{index:${i}})">Remove</button>`:''}</div>`).join('')}</div>${me?'<p>Waiting for the host to start…</p>':fields()+`<button class="primary wide" onclick="start()" ${r.names.length<2?'disabled':''}>${r.names.length<2?'Invite one more player':'Start game →'}</button>`}`)
+function lobby(){if(!online)return gameScreen(back()+'<h2>Next game</h2>'+fields()+'<button class=primary onclick=start()>Start game</button>');
+gameScreen(`<div class=spread><h2>Party room</h2><button class=plain onclick="home()">Leave</button></div><div class="tile spread"><strong class=code>${r.code}</strong><button class=primary onclick="invite()">Copy invite link</button></div><p>Players · ${r.names.length}/12</p><div>${r.names.map((x,i)=>`<div class="spread tile"><strong>${person(i)} ${i===me?'· You':''}</strong>${!i?'Host':!me?`<button class=plain onclick="send('remove',{index:${i}})">Remove</button>`:''}</div>`).join('')}</div>${me?'<p>Waiting for the host to start…</p>':fields()+`<button class="primary wide" onclick="start()" ${r.names.length<2?'disabled':''}>${r.names.length<2?'Invite one more player':'Start game →'}</button>`}`)
 }
-function bar(){return `<div class=spread><span class=eyebrow>${games[r.g][3]} ${games[r.g][0]}</span><strong>${r.round} / ${r.n}</strong></div><div class=progress><div style="width:${100*r.round/r.n}%"></div></div>`}
+function bar(){return badge()+`<div class=spread><span class=eyebrow>${games[r.g][3]} ${games[r.g][0]}</span><strong>${r.round} / ${r.n}</strong></div><div class=progress><div style="width:${100*r.round/r.n}%"></div></div>`}
 function draw(){
 if(r.stage==='lobby')return lobby()
 if(r.stage!=='play')return results()
-if(!online)return screen(bar()+`<div class=center><div class=big>${avatars[me]}</div><p>Pass the device to</p><h2>${esc(r.names[me])}</h2><p>Keep your pick secret!</p></div><button class="primary wide" onclick="question()">I’m ready →</button>`)
+if(!online)return gameScreen(bar()+`<div class=center><div class=big>${avatars[me]}</div><p>Pass the device to</p><h2>${esc(r.names[me])}</h2><p>Keep your pick secret!</p></div><button class="primary wide" onclick="question()">I’m ready →</button>`)
 question()
 }
 function question(){
 let q=r.q,locked=online&&r.answers[me]
-screen(bar()+(locked?'<h2>Pick locked in ✓</h2>':`<h2>${esc(q.text)}</h2>${q.big?`<div class="center big ${q.small?'small':''}" style="color:${q.ink||'inherit'}">${q.big}</div>`:''}<p>${rule(r.g)}</p><div class=choice>${q.options.map((x,i)=>`<button onclick="send('answer',{value:${i}})">${esc(x)}</button>`).join('')}</div>`)+(online?`<p>Waiting for ${r.names.map((x,i)=>r.answers[i]?'':esc(x)).filter(Boolean).join(', ')}</p>${!me?`<button class=plain onclick="modal(early)">End round early</button>`:''}`:''))
+gameScreen(bar()+(locked?'<h2>Pick locked in ✓</h2>':`<h2>${esc(q.text)}</h2>${q.big?`<div class="center big ${q.small?'small':''}" style="color:${q.ink||'inherit'}">${q.big}</div>`:''}<p>${rule(r.g)}</p><div class="choice ${q.options.some(x=>x.length>14)?'wideWords':''}">${q.options.map((x,i)=>`<button onclick="send('answer',{value:${i}})">${esc(x)}</button>`).join('')}</div>`)+(online?`<p>Waiting for ${r.names.map((x,i)=>r.answers[i]?'':esc(x)).filter(Boolean).join(', ')}</p>${!me?`<button class=plain onclick="modal(early)">End round early</button>`:''}`:''))
 }
 const early=`<h2>Reveal now?</h2><p>Players who haven’t answered score zero this round.</p><button class="primary wide" onclick="dlg.close();send('reveal')">Reveal picks</button>`
 function results(){
 let final=r.stage==='final',q=r.q,rank=r.names.map((_,i)=>i).sort((a,b)=>r.scores[b]-r.scores[a]),winners=rank.filter(i=>r.scores[i]===r.scores[rank[0]])
 let counts=q.options.map((_,j)=>r.answers.filter(x=>x===j).length)
 let answer=q.mode==='vote'?'Top vote · '+(Math.max(...counts)?q.options.filter((_,j)=>counts[j]===Math.max(...counts)).map(esc).join(' & '):'No votes'):q.mode==='battle'?'Hand results':'Answer · '+esc(q.key)
-screen(bar()+`<h2>${final?'🏆 '+winners.map(person).join(' & ')+(winners.length>1?' tie!':' wins!'):answer}</h2>${final?'<strong style="display:block">'+answer+'</strong>':''}<p>Round picks · bonus · total points</p><div>${rank.map(i=>`<div class="tile spread"><div><strong>${person(i)}</strong><div class=muted>${esc(q.options[r.answers[i]]??'Skipped')} · +${r.gains[i]}</div></div><b>${r.scores[i]} pts</b></div>`).join('')}</div>${!me?(final?`<button class="primary wide" onclick="start()">Play again</button>`:`<button class="primary wide" onclick="send('next')">Next round →</button>`)+`<button class="wide plain" onclick="send('lobby')">Choose another game</button>`:'<p>Waiting for the host…</p>'}`)
+gameScreen(bar()+`<h2>${final?'🏆 '+winners.map(person).join(' & ')+(winners.length>1?' tie!':' wins!'):answer}</h2>${final?'<strong style="display:block">'+answer+'</strong>':''}${citeFilm(q)}<p>Round picks · bonus · total points</p><div>${rank.map(i=>`<div class="tile spread"><div><strong>${person(i)}</strong><div class=muted>${esc(q.options[r.answers[i]]??'Skipped')} · +${r.gains[i]}</div></div><b>${r.scores[i]} pts</b></div>`).join('')}</div>${!me?(final?`<button class="primary wide" onclick="start()">Play again</button>`:`<button class="primary wide" onclick="send('next')">Next round →</button>`)+`<button class="wide plain" onclick="send('lobby')">Choose another game</button>`:'<p>Waiting for the host…</p>'}`)
 if(final)for(let i=0;i<45;i++){let e=document.createElement('i');e.className='confetti';e.style.cssText='left:'+rand(99)+'%;background:'+pick(games)[4]+';animation-delay:'+rand(1300)+'ms';document.body.append(e);setTimeout(()=>e.remove(),4500)}
 }
 function boot(){
 let saved;try{saved=JSON.parse(sessionStorage.jalsa)}catch{}
-if(saved&&(!linkCode||saved.code===linkCode)){online=true;screen('<h2>Rejoining…</h2><button onclick="reset()">Return home</button>');request({...saved,action:'poll'})}
+if(saved&&(!linkCode||saved.code===linkCode)){online=true;gameScreen('<h2>Rejoining…</h2><button onclick="reset()">Return home</button>');request({...saved,action:'poll'})}
 else if(linkCode)joinForm();else home()
 }
 boot()
+checkNews();setInterval(checkNews,900000)
 </script></html>
+
 
