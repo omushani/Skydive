@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: jalsa-party
+    runtime: node
+    plan: free
+    buildCommand: node test.js
+    startCommand: node server.js
+    healthCheckPath: /
